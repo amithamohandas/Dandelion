@@ -2,1072 +2,125 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>dandelion sky</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Amitha · A Universe of Curiosity</title>
+<meta name="description" content="An interactive portfolio by Amitha Mohandas — creative technologist and interaction designer. Every project is a tiny planet. Curiosity creates worlds.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400;1,500&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --ink: #F6EFDD;
-  }
-  *{ margin:0; padding:0; box-sizing:border-box; }
-  html,body{ height:100%; overflow:hidden; background:#0A1230; }
-  body{
-    font-family:'Cormorant Garamond', Georgia, serif;
-    -webkit-user-select:none; user-select:none;
-    touch-action:none;
-  }
-  canvas{ display:block; width:100vw; height:100vh; }
-
-  .whisper{
-    position:fixed; left:50%; transform:translateX(-50%);
-    color:var(--ink); font-style:italic; text-align:center;
-    letter-spacing:0.04em; pointer-events:none;
-    opacity:0; transition:opacity 2.4s ease;
-    text-shadow:0 1px 14px rgba(10,18,48,0.5);
-  }
-  .whisper.visible{ opacity:0.92; }
-  #hint{ bottom:7vh; font-size:clamp(15px,2.2vw,20px); color:#4A4A3A; text-shadow:none; transition:opacity 1.6s ease, color 3s ease; }
-  #hint.nightink{ color:var(--ink); text-shadow:0 1px 14px rgba(10,18,48,0.5); }
-  #finale{ top:12vh; font-size:clamp(20px,3.4vw,32px); }
-  #finale small{ display:block; font-size:0.62em; opacity:0.75; margin-top:0.6em; font-style:italic; }
-  #drawhint{ top:24vh; font-size:clamp(14px,2vw,19px); opacity:0; }
-  #drawhint.visible{ opacity:0.7; }
-  #unmakehint{ top:29vh; font-size:clamp(13px,1.8vw,17px); opacity:0; }
-  #unmakehint.visible{ opacity:0.6; }
-
-  .controls{
-    position:fixed; top:16px; right:16px; display:flex; gap:8px; z-index:5;
-  }
-  .controls button{
-    font-family:inherit; font-style:italic; font-size:14px;
-    color:var(--ink); background:rgba(20,28,58,0.32);
-    border:1px solid rgba(246,239,221,0.28); border-radius:999px;
-    padding:7px 15px; cursor:pointer; backdrop-filter:blur(6px);
-    transition:background 0.3s ease, opacity 0.6s ease, border-color 0.3s;
-    letter-spacing:0.03em;
-  }
-  .controls button:hover{ background:rgba(30,40,80,0.5); }
-  .controls button:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
-  .controls button.active{ border-color:rgba(246,239,221,0.85); background:rgba(40,52,100,0.55); }
-  .controls button.hidden{ opacity:0; pointer-events:none; }
-
-  #again{
-    position:fixed; left:50%; transform:translateX(-50%);
-    bottom:6vh; z-index:5;
-    font-family:inherit; font-style:italic; font-size:16px;
-    color:var(--ink); background:transparent;
-    border:1px solid rgba(246,239,221,0.4); border-radius:999px;
-    padding:9px 22px; cursor:pointer;
-    opacity:0; pointer-events:none; transition:opacity 2.5s ease 1.2s, background 0.3s;
-    letter-spacing:0.05em;
-  }
-  #again.visible{ opacity:0.9; pointer-events:auto; }
-  #again:hover{ background:rgba(246,239,221,0.1); }
-  #again:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
-
-  #miclevel{
-    position:fixed; top:52px; right:16px; width:110px; height:3px;
-    background:rgba(246,239,221,0.15); border-radius:2px; overflow:hidden;
-    opacity:0; transition:opacity 0.5s; z-index:5;
-  }
-  #miclevel.visible{ opacity:1; }
-  #miclevel i{ display:block; height:100%; width:0%; background:var(--ink); border-radius:2px; transition:width 0.08s linear; }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<canvas id="c"></canvas>
 
-<div class="controls">
-  <button id="micbtn" type="button" title="Blow into your microphone to scatter the seeds">use your breath</button>
-  <button id="soundbtn" type="button" title="Gentle chimes when seeds become stars">sound: off</button>
-  <button id="sharebtn" type="button" class="hidden" title="Copy a link that carries this exact sky">gift this sky</button>
+<canvas id="stage" aria-label="A small living universe. Use the star map button for direct navigation."></canvas>
+<div id="vignette" aria-hidden="true"></div>
+<div id="fade" aria-hidden="true"></div>
+
+<!-- poetic center line -->
+<div id="whisper" class="whisper" aria-live="polite"></div>
+
+<!-- cursor-follow label for planets, constellations, artifacts -->
+<div id="hoverlabel" aria-hidden="true"><b></b><i></i></div>
+
+<!-- speech bubble: the tiny astronomer's thoughts -->
+<div id="thought" role="status"><span></span><em>— amitha</em></div>
+
+<!-- eclipse note card -->
+<div id="note" role="status"><span></span></div>
+
+<!-- top-right quiet controls -->
+<div id="corner">
+  <button id="soundbtn" type="button" aria-pressed="false" title="Ambient sound">sound is sleeping</button>
 </div>
-<div id="miclevel"><i></i></div>
 
-<div id="hint" class="whisper">press &amp; hold near the dandelion — or lend it your breath</div>
-<div id="finale" class="whisper">nothing was lost.<small>you made a sky.</small></div>
-<div id="drawhint" class="whisper">trace a line between your stars — they will sing</div>
-<div id="unmakehint" class="whisper">tap a melody once to hear it — twice to unmake it</div>
-<button id="again" type="button">grow another</button>
+<!-- recruiter path: the star map (appears softly, never intrusive) -->
+<button id="mapbtn" type="button" title="Open the star map — every world, a few seconds away">
+  <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="9.4" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M12 4.6 13.4 10.6 19.4 12 13.4 13.4 12 19.4 10.6 13.4 4.6 12 10.6 10.6Z" fill="currentColor" opacity="0.9"/></svg>
+  <span>star map</span>
+</button>
 
-<script>
-(() => {
-"use strict";
+<div id="mapoverlay" class="overlay" role="dialog" aria-modal="true" aria-label="Star map">
+  <div class="sheet map-sheet">
+    <header>
+      <h2>The Star Map</h2>
+      <p class="muted">For travellers in a hurry — every world is one click away.</p>
+      <button class="closer" type="button" aria-label="Close the star map">×</button>
+    </header>
+    <ol id="maplist"></ol>
+    <footer id="mapfooter">
+      <button id="map-resume" type="button">read my résumé</button>
+      <button id="map-galaxy" type="button">the hidden galaxy</button>
+      <button id="map-flower" type="button">plant a starflower</button>
+    </footer>
+  </div>
+</div>
 
-const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+<!-- shooting star: the pocket of unfinished ideas -->
+<div id="ideasoverlay" class="overlay" role="dialog" aria-modal="true" aria-label="Unfinished ideas">
+  <div class="sheet ideas-sheet">
+    <header>
+      <h2>You caught a shooting star</h2>
+      <p class="muted">Inside it: the ideas I never finished — and love anyway.</p>
+      <button class="closer" type="button" aria-label="Close">×</button>
+    </header>
+    <ul id="ideaslist"></ul>
+    <p class="signoff">curiosity doesn't always land. that's fine — it flew.</p>
+  </div>
+</div>
 
-let W = 0, H = 0, DPR = 1;
-function resize(){
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
-  W = window.innerWidth; H = window.innerHeight;
-  canvas.width = W * DPR; canvas.height = H * DPR;
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  layout();
-}
-window.addEventListener('resize', resize);
+<!-- side project card (hidden galaxy) -->
+<div id="sideoverlay" class="overlay" role="dialog" aria-modal="true" aria-label="Side project">
+  <div class="sheet side-sheet">
+    <header>
+      <h2 id="side-title"></h2>
+      <p class="muted" id="side-kind"></p>
+      <button class="closer" type="button" aria-label="Close">×</button>
+    </header>
+    <p id="side-body"></p>
+    <footer><a id="side-link" href="#" target="_blank" rel="noopener">step inside this one →</a></footer>
+  </div>
+</div>
 
-// ---------- palette ----------
-const DAY = {
-  skyTop:    [191, 217, 227],
-  skyMid:    [223, 228, 214],
-  skyLow:    [242, 227, 201],
-  hillFar:   [156, 172, 124],
-  hillNear:  [116, 138, 88],
-  ground:    [88, 108, 66],
-  stem:      [122, 138, 84],
-  seed:      [246, 241, 228],
-  seedCore:  [176, 154, 110]
-};
-const NIGHT = {
-  skyTop:    [7, 12, 38],
-  skyMid:    [14, 22, 56],
-  skyLow:    [28, 38, 78],
-  hillFar:   [22, 30, 52],
-  hillNear:  [14, 20, 38],
-  ground:    [10, 14, 28],
-  stem:      [30, 38, 60],
-  seed:      [240, 238, 224],
-  seedCore:  [200, 190, 160]
-};
-const STAR_INK = [255, 243, 214];
-function lerp(a,b,t){ return a + (b-a)*t; }
-function mixc(a,b,t){ return `rgb(${lerp(a[0],b[0],t)|0},${lerp(a[1],b[1],t)|0},${lerp(a[2],b[2],t)|0})`; }
-function mixa(a,b,t,alpha){ return `rgba(${lerp(a[0],b[0],t)|0},${lerp(a[1],b[1],t)|0},${lerp(a[2],b[2],t)|0},${alpha})`; }
-function easeInOut(t){ return t<0.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2; }
-const rand = (a,b) => a + Math.random()*(b-a);
+<!-- the paper boat résumé -->
+<div id="resumeoverlay" class="overlay" role="dialog" aria-modal="true" aria-label="Résumé">
+  <div class="sheet resume-sheet">
+    <header>
+      <h2>A letter found in a paper boat</h2>
+      <button class="closer" type="button" aria-label="Close">×</button>
+    </header>
+    <div id="resumebody"></div>
+  </div>
+</div>
 
-// ---------- dandelion geometry ----------
-const SEED_COUNT = 56;
-let flower = { x:0, y:0, r:0, stemBase:0 };
-function layout(){
-  flower.x = W * 0.5;
-  flower.y = H * 0.52;
-  flower.r = Math.min(W, H) * 0.085;
-  flower.stemBase = H * 0.97;
-}
+<!-- the starflower maker -->
+<div id="floweroverlay" class="overlay" role="dialog" aria-modal="true" aria-label="Make a starflower">
+  <div class="sheet flower-sheet">
+    <header>
+      <h2>Leave a flower in my sky</h2>
+      <p class="muted">Tap around the centre to grow petals. It will stay here, glowing, for everyone who visits after you.</p>
+      <button class="closer" type="button" aria-label="Close">×</button>
+    </header>
+    <canvas id="flowercanvas" width="420" height="320"></canvas>
+    <footer>
+      <div id="petalswatches"></div>
+      <button id="flower-clear" type="button">start over</button>
+      <button id="flower-plant" type="button" disabled>plant it in the sky</button>
+    </footer>
+  </div>
+</div>
 
-// ---------- state ----------
-let attached = [];   // seeds still on the head
-let drifting = [];   // seeds in the air
-let stars = [];      // settled stars
-let constellations = []; // completed star-chains, each a little melody
-let draft = null;    // the constellation being drawn right now
-let replays = [];    // melodies currently playing — several may sound at once
-let fireflies = [];
-let firefliesBorn = false;
-let lastTap = { con: null, t: -99 };
-let unmakeHintAt = -1;
-let seedTotal = SEED_COUNT;
+<!-- project story panel (shown while on a planet) -->
+<aside id="panel" aria-label="Project story">
+  <div id="panel-scroll">
+    <div id="panel-inner"></div>
+  </div>
+</aside>
+<button id="orbitbtn" type="button">↺ return to orbit</button>
+<button id="galaxybackbtn" type="button">↺ return to orbit</button>
 
-// ---------- a sky you can give away ----------
-// the whole sky — star positions and constellations — folds into a short
-// code carried in the URL. the message IS the link; no server, no accounts.
-const B64A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-function enc2(n){
-  n = Math.max(0, Math.min(1295, Math.round(n)));
-  return n.toString(36).padStart(2, '0');
-}
-function encodeSky(){
-  let s = '';
-  for(const st of stars){
-    s += enc2(st.x / W * 999) + enc2(st.y / H * 999)
-       + Math.max(0, Math.min(35, Math.round((st.r - 0.7) / 1.4 * 35))).toString(36);
-  }
-  const cons = constellations.filter(c => !c.dying).map(c =>
-    (c.loop ? 'O' : 'L') + c.stars.map(st => B64A[stars.indexOf(st)]).join('')
-  ).join('.');
-  return '1:' + s + ':' + cons;
-}
-function decodeSky(code){
-  try{
-    if(!code) return null;
-    const parts = code.split(':');
-    if(parts[0] !== '1' || !parts[1] || parts[1].length % 5) return null;
-    const s = parts[1], st = [];
-    for(let i = 0; i < s.length; i += 5){
-      st.push({
-        x: parseInt(s.slice(i, i+2), 36) / 999,
-        y: parseInt(s.slice(i+2, i+4), 36) / 999,
-        r: 0.7 + parseInt(s[i+4], 36) / 35 * 1.4
-      });
-    }
-    if(st.length < 3 || st.length > 200) return null;
-    const cs = (parts[2] || '').split('.').filter(Boolean).map(t => ({
-      loop: t[0] === 'O',
-      idx: t.slice(1).split('').map(ch => B64A.indexOf(ch))
-    })).filter(c => c.idx.length >= 2 && c.idx.every(i => i >= 0 && i < st.length));
-    return { stars: st, cons: cs };
-  }catch(e){ return null; }
-}
-let pendingSky = decodeSky(decodeURIComponent(location.hash.slice(1) || ''));
-let pendingTargets = [];  // shuffled star indices, one per seed
-let revealStars = [];     // received stars, by original index
-let revealIdx = 0, revealNextAt = -1;
-let nightT = 0;      // 0 day -> 1 night (eased toward target)
-let moonT = 0;       // 0 on the stem -> 1 hanging in the sky
-let finaleOn = false;
-let finaleClock = 0;
-let time = 0;
-let swayPhase = Math.random()*10;
-
-function plant(){
-  attached = []; drifting = []; stars = [];
-  constellations = []; draft = null; replays = [];
-  fireflies = []; firefliesBorn = false;
-  lastTap = { con: null, t: -99 }; unmakeHintAt = -1;
-  revealStars = []; revealIdx = 0; revealNextAt = -1;
-  nightT = 0; moonT = 0; finaleOn = false; finaleClock = 0;
-  seedTotal = pendingSky ? pendingSky.stars.length : SEED_COUNT;
-  pendingTargets = [];
-  if(pendingSky){
-    pendingTargets = pendingSky.stars.map((_, i) => i);
-    for(let i = pendingTargets.length - 1; i > 0; i--){
-      const j = (Math.random() * (i + 1)) | 0;
-      [pendingTargets[i], pendingTargets[j]] = [pendingTargets[j], pendingTargets[i]];
-    }
-  }
-  for(let i = 0; i < seedTotal; i++){
-    // golden-angle spherical-ish distribution on the head
-    const g = i * 2.39996;
-    const rr = Math.sqrt((i + 0.5) / seedTotal);
-    attached.push({
-      ang: g,
-      rad: rr,
-      threshold: rand(0.16, 1.0) * (0.55 + 0.45*rr), // outer seeds go first
-      jitter: rand(0, Math.PI*2)
-    });
-  }
-  document.getElementById('finale').classList.remove('visible');
-  document.getElementById('again').classList.remove('visible');
-  hintShown = false; hintClock = 0;
-  document.getElementById('hint').classList.remove('visible');
-}
-
-// ---------- input: pointer wind ----------
-const pointer = { x:-9999, y:-9999, px:-9999, py:-9999, vx:0, vy:0, down:false, has:false };
-function setPointer(e){
-  const t = e.touches ? e.touches[0] : e;
-  pointer.px = pointer.x; pointer.py = pointer.y;
-  pointer.x = t.clientX; pointer.y = t.clientY;
-  if(pointer.px > -9000){
-    pointer.vx = pointer.vx*0.7 + (pointer.x - pointer.px)*0.3;
-    pointer.vy = pointer.vy*0.7 + (pointer.y - pointer.py)*0.3;
-  }
-  pointer.has = true;
-}
-// ---------- constellation drawing ----------
-// grammar: a star belongs to one melody at most; melodies grow from their
-// ends; two melodies joined end-to-end fuse into one; middle stars are
-// already spoken for.
-function starAt(x, y){
-  for(let i = stars.length - 1; i >= 0; i--){
-    const s = stars[i];
-    if(Math.hypot(s.x - x, s.y - y) < 24) return s;
-  }
-  return null;
-}
-function constellationOf(star){
-  return constellations.find(c => !c.dying && c.stars.includes(star)) || null;
-}
-function endpointOf(con, star){
-  if(con.stars[0] === star) return 'head';
-  if(con.stars[con.stars.length - 1] === star) return 'tail';
-  return null;
-}
-function startReplay(con){
-  const existing = replays.find(r => r.con === con);
-  if(existing){
-    if(con.loop) replays.splice(replays.indexOf(existing), 1); // tap a spinning ring to still it
-    else { existing.idx = 0; existing.nextAt = time; }
-  }
-  else replays.push({ con, idx: 0, nextAt: time });
-}
-function dissolve(con){
-  con.dying = time;                      // lines fade, stars go free
-  replays = replays.filter(r => r.con !== con);
-  for(const s of con.stars) s.pulse = time;
-  // a soft falling sigh
-  playNote(SKY_SCALE[3], 0.05, 1.2);
-  setTimeout(() => playNote(SKY_SCALE[1], 0.04, 1.6), 140);
-}
-function tapOn(con){
-  if(lastTap.con === con && time - lastTap.t < 0.45){
-    dissolve(con);
-    lastTap = { con: null, t: -99 };
-  } else {
-    lastTap = { con, t: time };
-    startReplay(con);
-  }
-}
-function pointerDownSky(){
-  if(attached.length > 0 || stars.length === 0) return;
-  const s = starAt(pointer.x, pointer.y);
-  if(!s) return;
-  enableSound();
-  const con = constellationOf(s);
-  if(con){
-    const end = endpointOf(con, s);
-    if(end){
-      // picked a melody up by its end — it can grow from here
-      constellations.splice(constellations.indexOf(con), 1);
-      const seq = end === 'tail' ? con.stars.slice() : con.stars.slice().reverse();
-      draft = { stars: seq, grown: false, origin: con };
-    } else {
-      // a middle star: a tap that sings its melody back
-      draft = { stars: [s], frozen: true, con };
-    }
-  } else {
-    draft = { stars: [s], grown: false, origin: null };
-  }
-  s.pulse = time;
-  playNote(s.note);
-}
-function pointerMoveSky(){
-  if(!draft || draft.frozen) return;
-  const s = starAt(pointer.x, pointer.y);
-  if(!s) return;
-  if(draft.stars.includes(s)){
-    // touching your own first star closes the ring —
-    // a melody with no end is a melody that repeats
-    if(s === draft.stars[0] && draft.stars.length >= 3){
-      s.pulse = time;
-      playNote(s.note);
-      constellations.push({ stars: draft.stars, loop: true });
-      if(unmakeHintAt < 0) unmakeHintAt = time;
-      draft = null;
-    }
-    return;
-  }
-  const con = constellationOf(s);
-  if(con){
-    const end = endpointOf(con, s);
-    if(!end) return; // middle stars belong to their own song
-    // two ends touching completes the gesture: the melodies fuse
-    // into one, right now — no dangling thread from the far side
-    constellations.splice(constellations.indexOf(con), 1);
-    const seq = end === 'head' ? con.stars.slice() : con.stars.slice().reverse();
-    draft.stars.push(...seq);
-    s.pulse = time;
-    playNote(s.note);
-    constellations.push({ stars: draft.stars });
-    if(unmakeHintAt < 0) unmakeHintAt = time;
-    draft = null;
-    return;
-  }
-  draft.stars.push(s);
-  draft.grown = true;
-  s.pulse = time;
-  playNote(s.note);
-}
-function pointerUpSky(){
-  if(!draft) return;
-  if(draft.frozen){
-    tapOn(draft.con);
-  } else if(!draft.grown && draft.origin){
-    // picked up but not grown: put the melody back, then treat as a tap
-    constellations.push(draft.origin);
-    tapOn(draft.origin);
-  } else if(draft.stars.length >= 2){
-    constellations.push({ stars: draft.stars });
-    if(unmakeHintAt < 0) unmakeHintAt = time;
-  }
-  draft = null;
-}
-
-window.addEventListener('pointermove', e => { setPointer(e); pointerMoveSky(); });
-window.addEventListener('pointerdown', e => { setPointer(e); pointer.down = true; pointerDownSky(); });
-window.addEventListener('pointerup',   () => { pointer.down = false; pointerUpSky(); });
-window.addEventListener('pointercancel',() => { pointer.down = false; draft = null; });
-window.addEventListener('touchstart', e => { setPointer(e); pointer.down = true; }, {passive:true});
-window.addEventListener('touchmove',  e => setPointer(e), {passive:true});
-window.addEventListener('touchend',   () => { pointer.down = false; });
-
-// ---------- input: breath (microphone) ----------
-let mic = { on:false, level:0, analyser:null, data:null, stream:null };
-const micBtn = document.getElementById('micbtn');
-const micBar = document.querySelector('#miclevel i');
-const micWrap = document.getElementById('miclevel');
-micBtn.addEventListener('click', async () => {
-  if(mic.on){
-    if(mic.stream) mic.stream.getTracks().forEach(t => t.stop());
-    mic.on = false; mic.level = 0;
-    micBtn.classList.remove('active'); micBtn.textContent = 'use your breath';
-    micWrap.classList.remove('visible');
-    return;
-  }
-  try{
-    const stream = await navigator.mediaDevices.getUserMedia({ audio:true });
-    const actx = new (window.AudioContext || window.webkitAudioContext)();
-    const src = actx.createMediaStreamSource(stream);
-    const analyser = actx.createAnalyser();
-    analyser.fftSize = 512;
-    src.connect(analyser);
-    mic = { on:true, level:0, analyser, data:new Uint8Array(analyser.fftSize), stream };
-    micBtn.classList.add('active'); micBtn.textContent = 'breathing…';
-    micWrap.classList.add('visible');
-  }catch(err){
-    micBtn.textContent = 'mic unavailable — hold instead';
-    setTimeout(() => { micBtn.textContent = 'use your breath'; }, 2600);
-  }
-});
-function readMic(){
-  if(!mic.on || !mic.analyser) { mic.level = 0; return; }
-  mic.analyser.getByteTimeDomainData(mic.data);
-  let sum = 0;
-  for(let i=0;i<mic.data.length;i++){ const v = (mic.data[i]-128)/128; sum += v*v; }
-  const rms = Math.sqrt(sum/mic.data.length);
-  // breath reads as sustained low-frequency rumble; RMS works well enough
-  const target = Math.min(1, Math.max(0, (rms - 0.04) * 6));
-  mic.level = mic.level*0.82 + target*0.18;
-  micBar.style.width = (mic.level*100).toFixed(0) + '%';
-}
-
-// ---------- sound: soft chimes when a seed becomes a star ----------
-let soundOn = false, sctx = null;
-const soundBtn = document.getElementById('soundbtn');
-soundBtn.addEventListener('click', () => {
-  soundOn = !soundOn;
-  soundBtn.textContent = soundOn ? 'sound: on' : 'sound: off';
-  soundBtn.classList.toggle('active', soundOn);
-  if(soundOn && !sctx) sctx = new (window.AudioContext || window.webkitAudioContext)();
-  if(sctx && sctx.state === 'suspended') sctx.resume();
-});
-const PENTA = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.5];
-// two octaves of pentatonic — the sky is the staff, height is pitch
-const SKY_SCALE = [261.63, 293.66, 329.63, 392.00, 440.00,
-                   523.25, 587.33, 659.25, 783.99, 880.00, 1046.5];
-// melody pacing — one number to tune: lower BPM = dreamier
-const MELODY_BPM = 92;
-const PULSE_S = (60 / MELODY_BPM) / 2;   // the half-beat grid the melody walks on
-function noteForY(y){
-  const t = Math.max(0, Math.min(1, 1 - y / (H * 0.75)));
-  return SKY_SCALE[Math.round(t * (SKY_SCALE.length - 1))];
-}
-function ensureAudio(){
-  if(!sctx) sctx = new (window.AudioContext || window.webkitAudioContext)();
-  if(sctx.state === 'suspended') sctx.resume();
-}
-function enableSound(){
-  ensureAudio();
-  if(!soundOn){
-    soundOn = true;
-    soundBtn.textContent = 'sound: on';
-    soundBtn.classList.add('active');
-  }
-}
-function playNote(freq, vol = 0.06, dur = 1.5){
-  if(!sctx) return;
-  const t0 = sctx.currentTime;
-  const o = sctx.createOscillator(), g = sctx.createGain();
-  o.type = 'sine'; o.frequency.value = freq;
-  const o2 = sctx.createOscillator(), g2 = sctx.createGain();
-  o2.type = 'triangle'; o2.frequency.value = freq * 2; g2.gain.value = 0.1;
-  g.gain.setValueAtTime(0.0001, t0);
-  g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(sctx.destination);
-  o.start(t0); o2.start(t0); o.stop(t0 + dur + 0.1); o2.stop(t0 + dur + 0.1);
-}
-function chime(){
-  if(!soundOn || !sctx) return;
-  playNote(PENTA[(Math.random()*PENTA.length)|0], 0.045, 1.6);
-}
-// every star knows its own note
-function makeStar(x, y, r){
-  return { x, y, r, tw: rand(0, Math.PI*2), birth: time, note: noteForY(y), pulse: -99 };
-}
-
-// ---------- wind model ----------
-function ambientWind(t){
-  return Math.sin(t*0.23) * 0.35 + Math.sin(t*0.071 + 2.0) * 0.5;
-}
-// how hard we're blowing at the head right now, 0..1+
-function blowAtFlower(){
-  let force = 0, dirx = 1, diry = -0.25;
-  const dx = flower.x - pointer.x, dy = flower.y - pointer.y;
-  const dist = Math.hypot(dx, dy);
-  if(pointer.down && dist < flower.r * 8){
-    const near = 1 - Math.min(1, dist / (flower.r*8));
-    force += 0.55 + near * 0.75;
-    if(dist > 4){ dirx = dx/dist; diry = dy/dist; }
-  }
-  if(mic.level > 0.05){
-    force += mic.level * 1.5;
-    // breath comes from the viewer: below and toward the head, slightly upward
-    dirx = 0.25; diry = -0.75;
-  }
-  return { force, dirx, diry };
-}
-
-// ---------- seed release ----------
-function releaseSeeds(blow, dt){
-  if(blow.force <= 0.05 || attached.length === 0) return;
-  const gust = blow.force * dt * 2.2;
-  for(let i = attached.length - 1; i >= 0; i--){
-    const s = attached[i];
-    s.threshold -= gust * rand(0.5, 1.5);
-    if(s.threshold <= 0){
-      attached.splice(i, 1);
-      const px = flower.x + Math.cos(s.ang) * s.rad * flower.r;
-      const py = flower.y + Math.sin(s.ang) * s.rad * flower.r;
-      // every seed is promised a place in the sky — in a gifted sky,
-      // that place was chosen by someone else's breath
-      let tx = rand(0.04, 0.96) * W, ty = rand(0.05, 0.55) * H;
-      let starIdx = -1, giftR = 0;
-      if(pendingSky && pendingTargets.length){
-        starIdx = pendingTargets.pop();
-        const g2 = pendingSky.stars[starIdx];
-        tx = g2.x * W; ty = g2.y * H; giftR = g2.r;
-      }
-      drifting.push({
-        x:px, y:py,
-        // burst outward along the seed's own direction, nudged by the blow
-        vx: Math.cos(s.ang) * rand(60,150) + blow.dirx * rand(15,55) + rand(-30,30),
-        vy: Math.sin(s.ang) * rand(60,150) + blow.diry * rand(15,45) - rand(20,60),
-        tx, ty, starIdx, giftR,
-        rot: rand(0, Math.PI*2),
-        vr: rand(-2,2),
-        phase: rand(0, Math.PI*2),
-        age: 0,
-        settleAt: rand(2.5, 7.5),
-        alpha: 1
-      });
-    }
-  }
-}
-
-// ---------- physics ----------
-function step(dt){
-  time += dt;
-  swayPhase += dt;
-  readMic();
-
-  const blow = blowAtFlower();
-  releaseSeeds(blow, dt);
-
-  const wind = ambientWind(time);
-  const flutterAmp = reducedMotion ? 6 : 22;
-
-  for(let i = drifting.length - 1; i >= 0; i--){
-    const p = drifting[i];
-    p.age += dt;
-    // homing ramps in after the first free tumble; wandering forces fade out
-    const home = Math.min(1, Math.max(0, (p.age - 1.0) / 3.0));
-    const lift = Math.min(1, p.age / 3.0) * 26 * (1 - home);
-    p.vx += (wind * 14 + Math.sin(time*1.4 + p.phase) * flutterAmp) * (1 - home*0.85) * dt;
-    p.vy += (9 - lift) * dt * 3.2 * (1 - home);
-    // pointer as a soft current
-    if(pointer.has){
-      const dx = p.x - pointer.x, dy = p.y - pointer.y;
-      const d2 = dx*dx + dy*dy, R = 160;
-      if(d2 < R*R && d2 > 1){
-        const d = Math.sqrt(d2), push = (1 - d/R) * 60;
-        p.vx += (dx/d) * push * dt + pointer.vx * (1-d/R) * 0.9 * dt * 60 * 0.02;
-        p.vy += (dy/d) * push * dt + pointer.vy * (1-d/R) * 0.9 * dt * 60 * 0.02;
-      }
-    }
-    // a quiet pull toward its own patch of sky
-    if(home > 0){
-      const pull = home * 0.9;
-      p.vx += (p.tx - p.x) * pull * dt;
-      p.vy += (p.ty - p.y) * pull * dt;
-    }
-    p.vx *= 0.988; p.vy *= 0.988;
-    p.x += p.vx * dt; p.y += p.vy * dt;
-    p.rot += p.vr * dt;
-
-    // wrap softly at edges
-    if(p.x < -40) p.x = W + 30;
-    if(p.x > W + 40) p.x = -30;
-
-    // slow right down as it nears its place in the sky
-    const distToHome = Math.hypot(p.tx - p.x, p.ty - p.y);
-    if(distToHome < 140){ p.vx *= 0.93; p.vy *= 0.93; }
-
-    // become a star: arrived home — or ran out of wandering time
-    if((p.age > 2 && distToHome < 60) || p.age > 10){
-      const st = p.starIdx >= 0
-        ? makeStar(p.tx, p.ty, p.giftR)
-        : makeStar(p.x, Math.min(p.y, H*0.72), rand(0.8, 2.1));
-      stars.push(st);
-      if(p.starIdx >= 0) revealStars[p.starIdx] = st;
-      chime();
-      drifting.splice(i, 1);
-    } else if(p.y > H + 60 || p.age > 22){
-      // lost to the grass — still becomes a star
-      const st = p.starIdx >= 0
-        ? makeStar(p.tx, p.ty, p.giftR)
-        : makeStar(rand(20, W-20), rand(H*0.06, H*0.5), rand(0.7, 1.6));
-      stars.push(st);
-      if(p.starIdx >= 0) revealStars[p.starIdx] = st;
-      chime();
-      drifting.splice(i, 1);
-    }
-  }
-
-  // night follows the emptying head
-  const targetNight = easeInOut(1 - attached.length / seedTotal);
-  nightT += (targetNight - nightT) * Math.min(1, dt * 0.5);
-
-  // when the head is bare, it remembers it was always the moon
-  if(attached.length === 0){
-    moonT = Math.min(1, moonT + dt / 7);
-  }
-
-  // in a gifted sky, the message reveals itself after the finale —
-  // each constellation appears and sings, one by one
-  if(finaleOn && pendingSky && revealNextAt < 0) revealNextAt = time + 2;
-  if(pendingSky && revealNextAt > 0 && time >= revealNextAt && revealIdx < pendingSky.cons.length){
-    const c = pendingSky.cons[revealIdx++];
-    const conStars = c.idx.map(ix => revealStars[ix]).filter(Boolean);
-    if(conStars.length >= 2){
-      const con = { stars: conStars, loop: c.loop };
-      constellations.push(con);
-      for(const s of conStars) s.pulse = time;
-      startReplay(con);
-    }
-    revealNextAt = time + 2.4;
-  }
-
-  // dissolved melodies fade, then their stars are free again
-  for(let i = constellations.length - 1; i >= 0; i--){
-    if(constellations[i].dying && time - constellations[i].dying > 1.3){
-      constellations.splice(i, 1);
-    }
-  }
-
-  // every playing constellation sings its stars in order — voices may overlap
-  for(let ri = replays.length - 1; ri >= 0; ri--){
-    const r = replays[ri];
-    if(time < r.nextAt) continue;
-    const s = r.con.stars[r.idx];
-    r.idx++;
-    let nextStar = null;
-    if(r.idx < r.con.stars.length) nextStar = r.con.stars[r.idx];
-    else if(r.con.loop){ r.idx = 0; nextStar = r.con.stars[0]; } // the ring goes round
-    let gap = 0;
-    if(nextStar){
-      const seg = Math.hypot(nextStar.x - s.x, nextStar.y - s.y);
-      // rhythm from geometry, snapped to the grid:
-      // short hops = half-beat, medium lines = one beat, long reaches = two
-      const steps = seg < W*0.1 ? 1 : seg < W*0.25 ? 2 : 4;
-      gap = steps * PULSE_S;
-      r.nextAt = time + gap;
-    }
-    s.pulse = time;
-    // legato — each note rings into the next; softer when voices share the air
-    playNote(s.note, replays.length > 1 ? 0.045 : 0.06, gap > 0 ? Math.min(2.6, gap + 0.9) : 2.4);
-    if(!nextStar) replays.splice(ri, 1);
-  }
-
-  // fireflies wake with the dark
-  if(!firefliesBorn && nightT > 0.5){
-    const n = Math.round(10 + W / 160);
-    for(let i = 0; i < n; i++){
-      fireflies.push({
-        x: rand(0, W), y: rand(H*0.74, H*0.96),
-        vx: 0, vy: 0,
-        phase: rand(0, Math.PI*2),
-        blink: rand(0.6, 1.8),
-        drift: rand(0.5, 1.5)
-      });
-    }
-    firefliesBorn = true;
-  }
-  const fsp = reducedMotion ? 0.3 : 1;
-  for(const f of fireflies){
-    f.vx += (Math.sin(time*0.7*f.drift + f.phase) * 22 + rand(-10,10)) * dt * fsp;
-    f.vy += (Math.cos(time*0.5*f.drift + f.phase*1.7) * 16 + rand(-8,8)) * dt * fsp;
-    // shy — they scatter if you come too close
-    const dx = f.x - pointer.x, dy = f.y - pointer.y;
-    const d2 = dx*dx + dy*dy, R = 90;
-    if(d2 < R*R && d2 > 1){
-      const d = Math.sqrt(d2), flee = (1 - d/R) * 110;
-      f.vx += (dx/d) * flee * dt;
-      f.vy += (dy/d) * flee * dt;
-    }
-    // stay in the meadow
-    if(f.y < H*0.7)  f.vy += 30 * dt;
-    if(f.y > H*0.98) f.vy -= 30 * dt;
-    f.vx *= 0.985; f.vy *= 0.985;
-    f.x += f.vx * dt; f.y += f.vy * dt;
-    if(f.x < -20) f.x = W + 15;
-    if(f.x > W + 20) f.x = -15;
-  }
-
-  // decay pointer velocity
-  pointer.vx *= 0.9; pointer.vy *= 0.9;
-
-  // finale
-  if(!finaleOn && attached.length === 0 && drifting.length === 0 && nightT > 0.9){
-    finaleOn = true;
-    if(pendingSky){
-      document.getElementById('finale').innerHTML =
-        'someone made you a sky.<small>read it slowly.</small>';
-    }
-    document.getElementById('finale').classList.add('visible');
-    document.getElementById('again').classList.add('visible');
-  }
-  if(finaleOn) finaleClock += dt;
-}
-
-// ---------- drawing ----------
-function drawSky(){
-  const t = nightT;
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, mixc(DAY.skyTop, NIGHT.skyTop, t));
-  g.addColorStop(0.55, mixc(DAY.skyMid, NIGHT.skyMid, t));
-  g.addColorStop(1, mixc(DAY.skyLow, NIGHT.skyLow, t));
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
-
-  // day haze sun
-  if(t < 0.85){
-    const sx = W*0.72, sy = H*0.24;
-    const rg = ctx.createRadialGradient(sx, sy, 0, sx, sy, H*0.4);
-    rg.addColorStop(0, `rgba(255,246,220,${0.5*(1-t)})`);
-    rg.addColorStop(1, 'rgba(255,246,220,0)');
-    ctx.fillStyle = rg;
-    ctx.fillRect(0, 0, W, H);
-  }
-}
-
-function drawAurora(){
-  if(!finaleOn) return;
-  const a = Math.min(1, finaleClock / 6);
-  if(a <= 0) return;
-  ctx.save();
-  ctx.globalCompositeOperation = 'screen';
-  const bands = [
-    { hue:'127,224,195', yo:0.16, amp:0.05, sp:0.13, alpha:0.10 },
-    { hue:'183,159,232', yo:0.24, amp:0.07, sp:0.09, alpha:0.07 },
-    { hue:'127,224,195', yo:0.32, amp:0.04, sp:0.17, alpha:0.05 }
-  ];
-  const drift = reducedMotion ? 0.15 : 1;
-  for(const b of bands){
-    ctx.beginPath();
-    for(let x=0; x<=W; x+=16){
-      const y = H*b.yo + Math.sin(x*0.004 + time*b.sp*drift) * H*b.amp
-                       + Math.sin(x*0.0013 - time*b.sp*0.6*drift) * H*b.amp*0.7;
-      if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-    }
-    ctx.lineTo(W, H*(b.yo+0.2)); ctx.lineTo(0, H*(b.yo+0.2));
-    ctx.closePath();
-    const grd = ctx.createLinearGradient(0, H*(b.yo-0.1), 0, H*(b.yo+0.2));
-    grd.addColorStop(0, `rgba(${b.hue},0)`);
-    grd.addColorStop(0.5, `rgba(${b.hue},${b.alpha*a})`);
-    grd.addColorStop(1, `rgba(${b.hue},0)`);
-    ctx.fillStyle = grd;
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
-function drawConstellations(){
-  if(constellations.length === 0 && !draft) return;
-  ctx.save();
-  ctx.lineWidth = 1;
-  for(const c of constellations){
-    const fade = c.dying ? Math.max(0, 1 - (time - c.dying) / 1.2) : 1;
-    ctx.strokeStyle = `rgba(246,239,221,${0.26 * fade})`;
-    ctx.beginPath();
-    c.stars.forEach((s, i) => i ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y));
-    if(c.loop) ctx.closePath();
-    ctx.stroke();
-  }
-  if(draft){
-    ctx.strokeStyle = 'rgba(246,239,221,0.55)';
-    ctx.setLineDash([3, 6]);
-    ctx.beginPath();
-    draft.stars.forEach((s, i) => i ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y));
-    ctx.lineTo(pointer.x, pointer.y);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-  ctx.restore();
-}
-
-function drawStars(){
-  if(stars.length === 0) return;
-  ctx.save();
-  for(const s of stars){
-    const born = Math.min(1, (time - s.birth) / 2.5);
-    const tw = reducedMotion ? 0.85 : (0.6 + 0.4 * Math.sin(time*1.7 + s.tw));
-    let pulse = 0;
-    const pd = time - s.pulse;
-    if(pd >= 0 && pd < 1.2) pulse = 1 - pd/1.2;
-    const a = Math.min(1, born * tw * (0.35 + 0.65*nightT) + pulse*0.5);
-    ctx.fillStyle = `rgba(${STAR_INK[0]},${STAR_INK[1]},${STAR_INK[2]},${a})`;
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, s.r * (0.8 + born*0.4 + pulse*1.3), 0, Math.PI*2);
-    ctx.fill();
-    // halo
-    ctx.fillStyle = `rgba(${STAR_INK[0]},${STAR_INK[1]},${STAR_INK[2]},${(a*0.15 + pulse*0.12)})`;
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, s.r*3.4 * (1 + pulse*0.8), 0, Math.PI*2);
-    ctx.fill();
-    // four-point sparkle on the brighter ones
-    if(s.r > 1.2 || pulse > 0){
-      ctx.strokeStyle = `rgba(${STAR_INK[0]},${STAR_INK[1]},${STAR_INK[2]},${Math.min(1, a*0.55 + pulse*0.4)})`;
-      ctx.lineWidth = 0.7;
-      const L = (s.r * 4.5 + pulse * 6) * born;
-      ctx.beginPath();
-      ctx.moveTo(s.x - L, s.y); ctx.lineTo(s.x + L, s.y);
-      ctx.moveTo(s.x, s.y - L); ctx.lineTo(s.x, s.y + L);
-      ctx.stroke();
-    }
-  }
-  ctx.restore();
-}
-
-function hillPath(baseY, amp, seedOffset){
-  ctx.beginPath();
-  ctx.moveTo(0, H);
-  for(let x=0; x<=W; x+=24){
-    const y = baseY + Math.sin(x*0.003 + seedOffset)*amp + Math.sin(x*0.0011 + seedOffset*2)*amp*1.6;
-    ctx.lineTo(x, y);
-  }
-  ctx.lineTo(W, H);
-  ctx.closePath();
-}
-
-function drawLand(){
-  const t = nightT;
-  ctx.fillStyle = mixc(DAY.hillFar, NIGHT.hillFar, t);
-  hillPath(H*0.68, H*0.012, 1.7); ctx.fill();
-  ctx.fillStyle = mixc(DAY.hillNear, NIGHT.hillNear, t);
-  hillPath(H*0.78, H*0.02, 4.2); ctx.fill();
-  ctx.fillStyle = mixc(DAY.ground, NIGHT.ground, t);
-  hillPath(H*0.9, H*0.015, 8.9); ctx.fill();
-
-  // a few grass blades near the stem
-  const sway = Math.sin(swayPhase*0.8)* (reducedMotion? 1.5 : 4);
-  ctx.strokeStyle = mixa(DAY.stem, NIGHT.stem, t, 0.8);
-  ctx.lineWidth = 1.4;
-  for(let i=0;i<9;i++){
-    const bx = flower.x + (i-4)*W*0.02 + Math.sin(i*7)*8;
-    const bh = H*0.05 + Math.sin(i*3)*H*0.02;
-    ctx.beginPath();
-    ctx.moveTo(bx, flower.stemBase);
-    ctx.quadraticCurveTo(bx + sway*0.5, flower.stemBase - bh*0.6, bx + sway + Math.sin(i)*6, flower.stemBase - bh);
-    ctx.stroke();
-  }
-}
-
-function seedTip(x, y, rot, scale, t, alpha){
-  // one pappus: tiny core + fan of filaments
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(rot);
-  ctx.globalAlpha = alpha;
-  // achene (the seed body)
-  ctx.strokeStyle = mixc(DAY.seedCore, NIGHT.seedCore, t);
-  ctx.lineWidth = 1.1 * scale;
-  ctx.beginPath();
-  ctx.moveTo(0, 4.5*scale);
-  ctx.lineTo(0, 0);
-  ctx.stroke();
-  // filaments
-  const glow = t > 0.4 ? (t-0.4)/0.6 : 0; // faint bioluminescent lift at night
-  ctx.strokeStyle = mixa(DAY.seed, NIGHT.seed, t, 0.55 + glow*0.25);
-  ctx.lineWidth = 0.7 * scale;
-  const N = 9;
-  for(let i=0;i<N;i++){
-    const a = -Math.PI/2 + (i/(N-1) - 0.5) * Math.PI * 0.95;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(Math.cos(a)*7.5*scale, Math.sin(a)*7.5*scale);
-    ctx.stroke();
-  }
-  if(glow > 0){
-    ctx.fillStyle = `rgba(240,238,224,${glow*0.12*alpha})`;
-    ctx.beginPath(); ctx.arc(0, 0, 9*scale, 0, Math.PI*2); ctx.fill();
-  }
-  ctx.restore();
-  ctx.globalAlpha = 1;
-}
-
-function drawFlower(){
-  const t = nightT;
-  const bare = 1 - attached.length / seedTotal;
-  const rise = easeInOut(moonT);
-  const sway = Math.sin(swayPhase*0.7) * (reducedMotion ? 2 : 6) * (1 + mic.level*2) * (1 - rise);
-  const hx = flower.x + sway;
-  const hy = flower.y;
-
-  // stem — quietly vanishes as the head becomes the moon
-  if(rise < 0.99){
-    ctx.save();
-    ctx.globalAlpha = 1 - rise;
-    ctx.strokeStyle = mixc(DAY.stem, NIGHT.stem, t);
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(flower.x, flower.stemBase);
-    ctx.quadraticCurveTo(flower.x - 10, (flower.stemBase + hy)/2, hx, hy + flower.r*0.35);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // the head — and, once bare, the moon it always was
-  // it stays exactly where it lived, at the top of the stem
-  const mx = hx;
-  const my = hy;
-  const mr = lerp(flower.r*0.22, Math.min(W,H)*0.07, rise);
-  const glow = Math.max(bare * t, rise * 0.9);
-
-  if(glow > 0.02){
-    const rg = ctx.createRadialGradient(mx, my, 0, mx, my, mr*5);
-    rg.addColorStop(0, `rgba(247,240,220,${0.45*glow})`);
-    rg.addColorStop(0.3, `rgba(247,240,220,${0.13*glow})`);
-    rg.addColorStop(1, 'rgba(247,240,220,0)');
-    ctx.fillStyle = rg;
-    ctx.fillRect(mx - mr*5, my - mr*5, mr*10, mr*10);
-  }
-
-  // moon body
-  ctx.fillStyle = mixc([214,200,160], [249,243,226], Math.max(glow, t*bare));
-  ctx.beginPath();
-  ctx.arc(mx, my, mr, 0, Math.PI*2);
-  ctx.fill();
-
-  // craters fade in as it becomes fully moon
-  if(rise > 0.25){
-    const ca = (rise - 0.25) / 0.75 * 0.22;
-    ctx.fillStyle = `rgba(150,145,125,${ca})`;
-    const craters = [[-0.32,-0.2,0.22],[0.28,0.1,0.16],[-0.05,0.38,0.13],[0.12,-0.42,0.1],[0.45,-0.25,0.08]];
-    for(const [cx2, cy2, cr] of craters){
-      ctx.beginPath();
-      ctx.arc(mx + cx2*mr, my + cy2*mr, cr*mr, 0, Math.PI*2);
-      ctx.fill();
-    }
-  }
-
-  // attached seeds
-  for(const s of attached){
-    const wob = Math.sin(swayPhase*1.3 + s.jitter) * (reducedMotion ? 0.006 : 0.02);
-    const a = s.ang + wob;
-    const px = hx + Math.cos(a) * s.rad * flower.r;
-    const py = hy + Math.sin(a) * s.rad * flower.r;
-    seedTip(px, py, a + Math.PI/2, 0.85 + s.rad*0.3, t, 0.95);
-  }
-}
-
-function drawDrifting(){
-  const t = nightT;
-  for(const p of drifting){
-    seedTip(p.x, p.y, p.rot, 0.95, t, p.alpha);
-  }
-}
-
-function drawFireflies(){
-  if(fireflies.length === 0) return;
-  const wake = Math.max(0, (nightT - 0.4) / 0.6);
-  if(wake <= 0) return;
-  ctx.save();
-  for(const f of fireflies){
-    const blink = reducedMotion
-      ? 0.6
-      : 0.15 + 0.85 * Math.max(0, Math.sin(time * f.blink + f.phase));
-    const a = wake * blink;
-    if(a < 0.03) continue;
-    const rg = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, 9);
-    rg.addColorStop(0, `rgba(255,233,150,${a*0.5})`);
-    rg.addColorStop(1, 'rgba(255,233,150,0)');
-    ctx.fillStyle = rg;
-    ctx.fillRect(f.x-9, f.y-9, 18, 18);
-    ctx.fillStyle = `rgba(255,240,180,${a})`;
-    ctx.beginPath();
-    ctx.arc(f.x, f.y, 1.5, 0, Math.PI*2);
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
-// ---------- hint timing ----------
-let hintShown = false, hintClock = 0;
-function updateHint(dt){
-  const el = document.getElementById('hint');
-  if(!hintShown){
-    hintClock += dt;
-    if(hintClock > 1.6){ el.classList.add('visible'); hintShown = true; }
-  }
-  if(hintShown && (attached.length < seedTotal - 4)){
-    el.classList.remove('visible');
-  }
-  el.classList.toggle('nightink', nightT > 0.35);
-
-  // invite the constellation-drawing once the sky is settled
-  const dh = document.getElementById('drawhint');
-  const invite = finaleOn && finaleClock > 4 && constellations.length === 0;
-  dh.classList.toggle('visible', invite);
-
-  // and, once they've made one, whisper how to unmake it
-  const uh = document.getElementById('unmakehint');
-  const showUnmake = unmakeHintAt > 0 && time - unmakeHintAt < 9;
-  uh.classList.toggle('visible', showUnmake);
-
-  // the sky becomes giftable once it holds at least one melody
-  document.getElementById('sharebtn').classList.toggle('hidden',
-    !(finaleOn && constellations.some(c => !c.dying)));
-}
-
-// ---------- main loop ----------
-let last = performance.now();
-function frame(now){
-  const dt = Math.min(0.05, (now - last)/1000);
-  last = now;
-  step(dt);
-  updateHint(dt);
-
-  drawSky();
-  drawAurora();
-  drawConstellations();
-  drawStars();
-  drawLand();
-  drawFlower();
-  drawDrifting();
-  drawFireflies();
-
-  requestAnimationFrame(frame);
-}
-
-const HINT_DEFAULT = document.getElementById('hint').textContent;
-if(pendingSky){
-  document.getElementById('hint').textContent =
-    'someone sent you this dandelion — lend it your breath';
-}
-
-document.getElementById('again').addEventListener('click', () => {
-  if(pendingSky){
-    // their sky was read; now the meadow is theirs to write in
-    pendingSky = null;
-    try{ history.replaceState(null, '', location.href.split('#')[0]); }catch(e){}
-    document.getElementById('hint').textContent = HINT_DEFAULT;
-    document.getElementById('finale').innerHTML =
-      'nothing was lost.<small>you made a sky.</small>';
-  }
-  plant();
-});
-
-const shareBtn = document.getElementById('sharebtn');
-shareBtn.addEventListener('click', async () => {
-  const url = location.href.split('#')[0] + '#' + encodeSky();
-  try{
-    await navigator.clipboard.writeText(url);
-    shareBtn.textContent = 'folded into your clipboard';
-  }catch(e){
-    window.prompt('copy your sky:', url);
-  }
-  setTimeout(() => { shareBtn.textContent = 'gift this sky'; }, 2600);
-});
-
-resize();
-plant();
-requestAnimationFrame(frame);
-})();
-</script>
+<script src="js/content.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/universe.js"></script>
+<script src="js/planets.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>
